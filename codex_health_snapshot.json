@@ -1,0 +1,320 @@
+{
+  "schema_version": "2.0",
+  "generated_at": "2026-07-25T19:16:23+08:00",
+  "phase": "post_repair_validation",
+  "core_codex_status": "normal",
+  "overall_status": "核心正常，外围风险项保留",
+  "health_score": 90,
+  "score_is_official": false,
+  "real_model_request_executed": false,
+  "secrets_included": false,
+  "repair_scope": {
+    "requested": [
+      "Shell and standalone command resolution",
+      "plugin marketplace configuration",
+      "workspace Windows sandbox"
+    ],
+    "directly_related_repairs": [
+      "stale rg shim",
+      "removed js_repl configuration key",
+      "rollout path migration in state database"
+    ],
+    "unrelated_project_implementation_modified": false
+  },
+  "backups": {
+    "root": "D:\\CodexProjects\\ProcessGlass\\codex_repair_backup\\20260725-190500",
+    "contains": [
+      "config.toml.pre-repair",
+      "codex.cmd.pre-repair",
+      "rg.cmd.pre-repair",
+      "codex_health_report.md.pre-repair",
+      "codex_health_snapshot.json.pre-repair",
+      "codex_repair_plan.md.pre-repair",
+      "workspace-root-acl.txt",
+      "state_5.sqlite.pre-index-repair.backup"
+    ],
+    "state_db_online_backup": {
+      "path": "D:\\CodexProjects\\ProcessGlass\\codex_repair_backup\\20260725-190500\\state_5.sqlite.pre-index-repair.backup",
+      "bytes": 1363968,
+      "sha256": "2B9040B7963AB62BCBF7BD7F4006535E405B9DBA9FF4E9BB8F6461B718A4526A",
+      "integrity_check": "ok",
+      "thread_rows": 49
+    }
+  },
+  "active_runtime": {
+    "desktop_app": {
+      "package_version": "26.715.4045.0",
+      "embedded_cli_version": "0.145.0-alpha.18",
+      "executable": "C:\\Users\\lenovo\\AppData\\Local\\CodexPetLive\\app-26.715.4045.0\\resources\\codex.exe",
+      "role": "current Codex Desktop session"
+    },
+    "shell_cli": {
+      "version": "0.145.0",
+      "install_method": "official standalone Windows installer",
+      "command": "D:\\lenovo\\CodexHome\\packages\\standalone\\current\\bin\\codex.exe",
+      "release": "D:\\lenovo\\CodexHome\\packages\\standalone\\releases\\0.145.0-x86_64-pc-windows-msvc",
+      "where_count": 1,
+      "version_command": "passed",
+      "help_command": "passed",
+      "doctor_installation": "ok",
+      "doctor_search": "ok"
+    },
+    "multiple_official_surfaces": true,
+    "path_conflict": false
+  },
+  "repairs": [
+    {
+      "id": "R-01",
+      "title": "Back up and disable stale shell shims",
+      "status": "completed",
+      "changes": [
+        {
+          "from": "C:\\Users\\lenovo\\AppData\\Local\\Microsoft\\WindowsApps\\codex.cmd",
+          "to": "C:\\Users\\lenovo\\AppData\\Local\\Microsoft\\WindowsApps\\codex.cmd.codex-health-20260725-190500.bak"
+        },
+        {
+          "from": "C:\\Users\\lenovo\\AppData\\Local\\Microsoft\\WindowsApps\\rg.cmd",
+          "to": "C:\\Users\\lenovo\\AppData\\Local\\Microsoft\\WindowsApps\\rg.cmd.codex-health-20260725-190500.bak"
+        }
+      ],
+      "verification": "stale commands no longer resolve",
+      "rollback_available": true
+    },
+    {
+      "id": "R-02",
+      "title": "Replace stale standalone junction and install official CLI",
+      "status": "completed",
+      "installer": "https://chatgpt.com/codex/install.ps1",
+      "installed_version": "0.145.0",
+      "old_junction_backup": {
+        "path": "C:\\Users\\lenovo\\AppData\\Local\\Programs\\OpenAI\\Codex\\bin.codex-health-20260725-190500.bak",
+        "target": "C:\\Users\\lenovo\\.codex\\packages\\standalone\\current\\bin"
+      },
+      "new_visible_junction": {
+        "path": "C:\\Users\\lenovo\\AppData\\Local\\Programs\\OpenAI\\Codex\\bin",
+        "target": "D:\\lenovo\\CodexHome\\packages\\standalone\\current\\bin"
+      },
+      "installer_checksum_verification": "passed",
+      "rollback_available": true
+    },
+    {
+      "id": "R-03",
+      "title": "Use one stable shell PATH entry",
+      "status": "completed",
+      "before": "C:\\Users\\lenovo\\AppData\\Local\\Programs\\OpenAI\\Codex\\bin",
+      "after": "D:\\lenovo\\CodexHome\\packages\\standalone\\current\\bin",
+      "reason": "Codex 0.145.0 cannot locate codex-command-runner.exe when sandbox is launched through the second visible junction; current\\bin works and follows version updates",
+      "verification": {
+        "get_command_count": 1,
+        "where_count": 1,
+        "resolved_command": "D:\\lenovo\\CodexHome\\packages\\standalone\\current\\bin\\codex.exe",
+        "sandbox_read": "passed",
+        "sandbox_write": "passed"
+      },
+      "future_caveat": "Re-running the standalone installer may re-add the visible bin path and should be followed by PATH verification.",
+      "rollback_available": true
+    },
+    {
+      "id": "R-04",
+      "title": "Repair plugin marketplace roots",
+      "status": "completed",
+      "config": "D:\\lenovo\\CodexHome\\config.toml",
+      "changes": [
+        {
+          "key": "marketplaces.openai-curated.source",
+          "before": "\\\\?\\C:\\Users\\lenovo\\.codex\\.tmp\\plugins",
+          "after": "\\\\?\\D:\\lenovo\\CodexHome\\.tmp\\plugins"
+        },
+        {
+          "key": "marketplaces.openai-api-curated.source",
+          "before": "\\\\?\\C:\\Users\\lenovo\\.codex\\.tmp\\plugins",
+          "after": "\\\\?\\D:\\lenovo\\CodexHome\\.tmp\\plugins"
+        }
+      ],
+      "verification": {
+        "config_parse": "ok",
+        "marketplace_list_exit": 0,
+        "plugin_list_exit": 0,
+        "marketplaces": [
+          "openai-primary-runtime",
+          "openai-bundled",
+          "openai-curated"
+        ],
+        "installed_enabled_plugins": 12
+      },
+      "rollback_available": true
+    },
+    {
+      "id": "R-05",
+      "title": "Remove obsolete js_repl feature key",
+      "status": "completed",
+      "before": "features.js_repl=false",
+      "after": "key absent",
+      "verification": "config loaded by doctor",
+      "rollback_available": true
+    },
+    {
+      "id": "R-06",
+      "title": "Repair workspace elevated sandbox ACL setup",
+      "status": "completed",
+      "workspace": "D:\\CodexProjects\\ProcessGlass",
+      "owner_before": "BUILTIN\\Administrators",
+      "owner_after": "S1EEPY7000P\\lenovo",
+      "owner_change_recursive": false,
+      "elevation_used": true,
+      "sandbox_mode": "elevated",
+      "setup_result": "Codex setup added sandbox group and capability SID Modify ACEs without errors",
+      "verification": {
+        "read_test": "passed",
+        "write_test": "passed",
+        "probe_content": "matched",
+        "probe_deleted": true
+      },
+      "rollback_available": true
+    },
+    {
+      "id": "R-07",
+      "title": "Repair rollout and state database path parity",
+      "status": "completed",
+      "database": "D:\\lenovo\\CodexHome\\state_5.sqlite",
+      "method": "VACUUM INTO online backup followed by one BEGIN IMMEDIATE transaction",
+      "rows_updated": 3,
+      "old_prefix": "C:\\Users\\lenovo\\.codex\\sessions",
+      "new_prefix": "D:\\lenovo\\CodexHome\\sessions",
+      "preconditions": [
+        "all three destination rollout files existed",
+        "thread IDs matched destination filenames",
+        "each old row matched exactly once"
+      ],
+      "verification": {
+        "database_integrity": "ok",
+        "legacy_path_rows": 0,
+        "doctor_parity": "ok",
+        "active_files": 36,
+        "active_rows": 36,
+        "archived_files": 13,
+        "archived_rows": 13,
+        "missing_rows": 0,
+        "stale_rows": 0,
+        "duplicate_paths": 0
+      },
+      "rollback_available": true
+    }
+  ],
+  "final_doctor": {
+    "version": "0.145.0",
+    "overall_status": "ok",
+    "config": "ok",
+    "installation": "ok",
+    "runtime_search": "ok",
+    "sandbox_helpers": "ok",
+    "state_database": "ok",
+    "rollout_db_parity": "ok",
+    "provider_reachability": "ok",
+    "websocket": "HTTP 101 Switching Protocols",
+    "authentication": "ChatGPT configured"
+  },
+  "plugins_and_mcp": {
+    "marketplaces": [
+      {
+        "name": "openai-primary-runtime",
+        "root": "C:\\Users\\lenovo\\.cache\\codex-runtimes\\codex-primary-runtime\\plugins\\openai-primary-runtime"
+      },
+      {
+        "name": "openai-bundled",
+        "root": "D:\\lenovo\\CodexHome\\.tmp\\bundled-marketplaces\\openai-bundled"
+      },
+      {
+        "name": "openai-curated",
+        "root": "D:\\lenovo\\CodexHome\\.tmp\\plugins"
+      }
+    ],
+    "installed_enabled_plugins": [
+      "documents@openai-primary-runtime:26.723.12215",
+      "pdf@openai-primary-runtime:26.723.12215",
+      "spreadsheets@openai-primary-runtime:26.723.12215",
+      "presentations@openai-primary-runtime:26.723.12215",
+      "template-creator@openai-primary-runtime:26.723.12215",
+      "sites@openai-bundled:0.1.30",
+      "browser@openai-bundled:26.715.31925",
+      "chrome@openai-bundled:26.715.31925",
+      "computer-use@openai-bundled:26.715.31925",
+      "visualize@openai-bundled:1.0.12",
+      "teams@openai-curated:11c74d6b",
+      "outlook-calendar@openai-curated:11c74d6b"
+    ],
+    "mcp": [
+      {
+        "name": "node_repl",
+        "enabled": true,
+        "transport": "stdio"
+      },
+      {
+        "name": "sites-design-picker",
+        "enabled": true,
+        "transport": "stdio"
+      }
+    ]
+  },
+  "remaining_findings": [
+    {
+      "id": "F-01",
+      "classification": "confirmed_vendor_path_issue_with_workaround",
+      "severity": "low",
+      "finding": "The 0.145.0 visible standalone bin junction does not resolve codex-command-runner.exe for Windows elevated sandbox.",
+      "impact": "Sandbox fails only when CLI is launched through the second visible junction.",
+      "mitigation": "User PATH points directly at CODEX_HOME\\packages\\standalone\\current\\bin; all tests pass.",
+      "requires_human_decision": false
+    },
+    {
+      "id": "F-02",
+      "classification": "third_party_risk",
+      "severity": "medium",
+      "finding": "Unsigned Codex++ 1.2.38 remains installed with duplicate 1.2.38 and 1.2.34 uninstall metadata.",
+      "impact": "Provenance and maintenance ambiguity; no evidence it damages the official runtime.",
+      "recommended_action": "Decide whether the third-party product is still wanted before using its formal uninstaller or cleaning one registry entry.",
+      "requires_human_decision": true
+    },
+    {
+      "id": "F-03",
+      "classification": "third_party_secret_hygiene",
+      "severity": "medium",
+      "finding": "ANTHROPIC_AUTH_TOKEN remains in user and process environment scopes.",
+      "impact": "Same-user processes can inherit the token; current OpenAI Codex provider does not use it.",
+      "recommended_action": "Confirm the dependent third-party tool before migrating or rotating the token.",
+      "requires_human_decision": true
+    },
+    {
+      "id": "F-04",
+      "classification": "security_policy_information",
+      "severity": "info",
+      "finding": "A workspace-write sandbox probe could open auth.json; no content was output.",
+      "impact": "Confirms a broad read boundary outside the workspace, but does not establish a Codex defect.",
+      "recommended_action": "Use an OS credential store or a documented deny-read policy if stricter isolation is required; do not blindly change auth ACLs.",
+      "requires_human_decision": true
+    },
+    {
+      "id": "F-05",
+      "classification": "stale_custom_task",
+      "severity": "low",
+      "finding": "CodexPetDragFix still references a missing script for an older desktop build.",
+      "impact": "The obsolete custom task can continue to return a failure code.",
+      "recommended_action": "Confirm the pet drag workaround is no longer needed before disabling the task.",
+      "requires_human_decision": true
+    },
+    {
+      "id": "F-06",
+      "classification": "project_context_issue",
+      "severity": "low",
+      "finding": "The workspace still contains an empty .git directory and is not a valid Git repository.",
+      "impact": "Codex doctor detects a repo marker while Git reports not a repository.",
+      "recommended_action": "Restore the intended checkout or remove the marker only after project intent is confirmed.",
+      "requires_human_decision": true
+    }
+  ],
+  "validation_artifacts": {
+    "sandbox_probe_exists": false,
+    "temporary_test_artifacts_remaining": false,
+    "config_sha256": "DF17B5A24BAEFA2342F71EED9956901F3BD5FBAFC90EFA3943E89B9C67203469"
+  }
+}
